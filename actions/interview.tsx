@@ -2,12 +2,7 @@
 
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenAI } from "@google/genai";
-
-//const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY);
-const ai = new GoogleGenAI({
-  apiKey: process.env.GEMINI_API_KEY!,
-});
+import { generateText } from "@/lib/ai-client";
 
 export async function generateQuiz() {
   const { userId } = await auth();
@@ -45,45 +40,11 @@ export async function generateQuiz() {
 
   try {
 
-
-    //ye tempary data hai ese baad me hatna hoga ok
-    return [
-      {
-        question: "What is React?",
-        options: [
-          "Library",
-          "Database",
-          "Server",
-          "Browser"
-        ],
-        correctAnswer: "Library",
-        explanation: "React is a JavaScript library."
-      },
-      {
-        question: "What is Next.js?",
-        options: [
-          "Framework",
-          "Database",
-          "Language",
-          "IDE"
-        ],
-        correctAnswer: "Framework",
-        explanation: "Next.js is a React framework."
-      }
-    ];
-
-    //ye actual code hai baad me ese hi likhana hoga
-
-    const result = await ai.models.generateContent({
-      model: "gemini-1.5-flash",
-      contents: prompt,
-    });
-    const text = result.text || "";
+    // AI se questions generate karo (Groq FREE → Gemini Fallback)
+    const text = await generateText(prompt);
     const cleanedText = text.replace(/```(?:json)?\n?/g, "").trim();
     const quiz = JSON.parse(cleanedText);
-
     return quiz.questions;
-
 
   } catch (error) {
     console.error("Error generating quiz:", error);
@@ -138,19 +99,12 @@ export async function saveQuizResult(
     `;
 
     try {
-      const result = await ai.models.generateContent({
-        model: "gemini-1.5-flash",
-        contents: improvementPrompt,
-      });
-
-      improvementTip = (result.text || "").trim();
-
+      // Improvement tip generate karo (Groq FREE → Gemini Fallback)
+      improvementTip = (await generateText(improvementPrompt)).trim();
       console.log(improvementTip);
 
     } catch (error) {
-
       console.error("Error generating improvement tip:", error);
-
       improvementTip =
         "Practice more technical interview questions and strengthen your core concepts regularly.";
     }

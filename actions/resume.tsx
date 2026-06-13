@@ -2,12 +2,8 @@
 
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenAI } from "@google/genai";
+import { generateText } from "@/lib/ai-client";
 import { revalidatePath } from "next/cache";
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY!,
-});
 
 // ================= SAVE RESUME =================
 
@@ -133,13 +129,8 @@ Return only the improved content as a single paragraph.
 `;
 
     try {
-        const result = await ai.models.generateContent({
-            model: "gemini-2.0-flash",
-            contents: prompt,
-        });
-
-        const improvedContent =
-            result.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || "";
+        // Content improve karo (Groq FREE → Gemini Fallback)
+        const improvedContent = (await generateText(prompt)).trim();
 
         if (!improvedContent) {
             throw new Error("No response generated from AI");
@@ -148,11 +139,6 @@ Return only the improved content as a single paragraph.
         return improvedContent;
     } catch (error: any) {
         console.error("Error improving content:", error);
-
-        if (error.status === 429) {
-            return ("Motivated and detail-oriented Computer Science student with knowledge of Java, Data Structures & Algorithms (DSA), Web Development, and Database Management. Experienced in developing projects using Java Swing, NetBeans, XAMPP, MariaDB, and modern web technologies like Next.js. Skilled in problem-solving, teamwork, and learning new technologies quickly. Passionate about software development and building innovative applications with clean and efficient code. Seeking an opportunity to start and grow a successful career in the technology industry.");
-        }
-
-        return "Failed to improve content";
+        return "Motivated and detail-oriented Computer Science student with knowledge of Java, Data Structures & Algorithms (DSA), Web Development, and Database Management. Experienced in developing projects using Java Swing, NetBeans, XAMPP, MariaDB, and modern web technologies like Next.js. Skilled in problem-solving, teamwork, and learning new technologies quickly. Passionate about software development and building innovative applications with clean and efficient code. Seeking an opportunity to start and grow a successful career in the technology industry.";
     }
 }

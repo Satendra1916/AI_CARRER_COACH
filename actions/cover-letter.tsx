@@ -2,11 +2,7 @@
 
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenAI } from "@google/genai";
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY!,
-});
+import { generateText } from "@/lib/ai-client";
 
 export async function generateCoverLetter(data: {
     jobTitle: string;
@@ -48,11 +44,8 @@ export async function generateCoverLetter(data: {
   `;
 
     try {
-        const result = await ai.models.generateContent({
-            model: "gemini-2.0-flash",
-            contents: prompt,
-        });
-        const content = (result.text || "").trim();
+        // Cover letter generate karo (Groq FREE → Gemini Fallback)
+        const content = (await generateText(prompt)).trim();
 
         const coverLetter = await db.coverLetter.create({
             data: {

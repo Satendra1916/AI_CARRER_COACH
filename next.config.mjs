@@ -1,5 +1,4 @@
-
-  /** @type {import('next').NextConfig} */
+/** @type {import('next').NextConfig} */
 const nextConfig = {
   images: {
     remotePatterns: [
@@ -9,7 +8,8 @@ const nextConfig = {
       },
     ],
   },
-  /* config options here */
+  // Groq SDK aur other server packages ko server-side rakhna
+  serverExternalPackages: ["groq-sdk"],
 };
 
 export default nextConfig;

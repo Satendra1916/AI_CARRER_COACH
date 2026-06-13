@@ -2,11 +2,7 @@
 
 import { db } from "@/lib/prisma";
 import { auth } from "@clerk/nextjs/server";
-import { GoogleGenAI } from "@google/genai";
-
-const ai = new GoogleGenAI({
-    apiKey: process.env.GEMINI_API_KEY!,
-});
+import { generateText } from "@/lib/ai-client";
 
 export const generateAIInsights = async (
     industry: string
@@ -38,13 +34,8 @@ export const generateAIInsights = async (
 
     try {
 
-        // AI RESPONSE
-        const result = await ai.models.generateContent({
-            model: "gemini-1.5-flash",
-            contents: prompt,
-        });
-
-        const text = result.text || "";
+        // AI RESPONSE (Groq FREE → Gemini Fallback)
+        const text = await generateText(prompt);
 
         const cleanedText = text
             .replace(/```json/g, "")
